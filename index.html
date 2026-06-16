@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brutus — radar especulativo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F0E8;--surface:#EDE8DE;--surface2:#E3DDD2;
+  --ink:#1C1A17;--ink2:#6B6459;--ink3:#9B9489;
+  --accent:#8B6F47;--accent-light:#D4B896;--accent-bg:#F0E8DA;
+  --rust:#A0522D;--rust-light:#EDD5C0;
+  --sage:#5C7A5C;--sage-light:#D4E4D4;
+  --sand:#C4A882;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+.shell{max-width:680px;margin:0 auto;padding:1rem}
+
+.header{background:var(--ink);border-radius:16px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-mark{width:40px;height:40px;border-radius:10px;background:#8B6F47;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-name{font-size:18px;font-weight:700;color:#F5F0E8;letter-spacing:-.02em}
+.logo-tag{font-size:10px;color:#D4B896;letter-spacing:.06em;margin-top:1px}
+.header-chip{background:#2A2723;border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:12px}
+.chip-item{text-align:center}
+.chip-val{font-size:18px;font-weight:700;color:#F5F0E8}
+.chip-label{font-size:9px;color:#D4B896;letter-spacing:.05em}
+.chip-div{width:1px;height:24px;background:#3A3530}
+
+.nav{display:flex;background:var(--surface);border-radius:12px;padding:4px;gap:4px;margin-bottom:1rem}
+.nb{flex:1;padding:8px 4px;font-size:11px;font-weight:600;color:var(--ink3);background:none;border:none;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:.01em;transition:all .15s}
+.nb svg{width:16px;height:16px}
+.nb.on{background:var(--ink);color:#F5F0E8}
+.nb:hover:not(.on){background:var(--surface2);color:var(--ink2)}
+
+.panel{display:none}
+.panel.on{display:block}
+
+.fl{font-size:11px;font-weight:600;color:var(--ink2);letter-spacing:.05em;margin-bottom:5px;display:block;text-transform:uppercase}
+textarea,input,select{width:100%;font-size:14px;padding:10px 12px;border:1.5px solid var(--surface2);border-radius:10px;background:#FAF7F2;color:var(--ink);font-family:inherit;resize:none;transition:border-color .15s}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);background:#fff}
+textarea{min-height:80px}
+.fg{margin-bottom:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+
+.btn-add{width:100%;padding:12px;border-radius:10px;background:var(--ink);color:#F5F0E8;font-size:14px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.01em;transition:background .15s}
+.btn-add:hover{background:#2A2723}
+.btn-xs{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--surface2);background:var(--surface);color:var(--ink3);cursor:pointer}
+.btn-xs:hover{background:var(--surface2)}
+
+.card{background:#FAF7F2;border:1.5px solid var(--surface2);border-radius:14px;padding:1rem 1.125rem;margin-bottom:.75rem}
+.speq{background:var(--accent-bg);border-radius:12px;padding:1rem;margin-top:1rem;border:1px solid var(--accent-light)}
+.speq-l{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.375rem}
+.speq-t{font-size:13px;color:var(--rust);line-height:1.6;font-style:italic}
+
+.sec{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:1rem;display:flex;align-items:center;gap:7px}
+
+.scard{background:#FAF7F2;border:1.5px solid var(--surface2);border-radius:14px;padding:1rem;margin-bottom:.625rem;transition:border-color .15s}
+.scard:hover{border-color:var(--accent-light)}
+.stop{display:flex;gap:8px;align-items:flex-start;margin-bottom:.5rem}
+.sdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.df{background:var(--sand)}.dm{background:var(--rust)}.ds{background:#6B2D0F}
+.stxt{font-size:13px;color:var(--ink);line-height:1.55;flex:1}
+.smeta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.375rem}
+.pill{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600}
+.pt{background:#E8E4F0;color:#3C3466}
+.ps{background:var(--sage-light);color:#2A4A2A}
+.pe{background:#EDD5C0;color:#6B2D0F}
+.pa{background:#D4E4D4;color:#2A4A2A}
+.pp{background:#F0D4D4;color:#6B1A1A}
+.pf{background:var(--accent-bg);color:var(--accent)}
+.pm{background:#EDD5C0;color:var(--rust)}
+.ps2{background:#F0D4D4;color:#6B2D0F}
+.simpl{font-size:12px;color:var(--sage);font-style:italic;line-height:1.55;padding-left:.75rem;border-left:2px solid var(--sage-light);margin-top:.5rem}
+.sfooter{display:flex;justify-content:space-between;align-items:center;margin-top:.625rem}
+.sdate{font-size:10px;color:var(--ink3)}
+
+.empty{text-align:center;padding:3rem 1rem;color:var(--ink3)}
+.empty-icon{font-size:32px;margin-bottom:.75rem}
+.et{font-size:14px;font-weight:600;margin-bottom:.375rem;color:var(--ink2)}
+.es{font-size:12px;line-height:1.6}
+
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.sc{background:var(--surface);border-radius:10px;padding:.875rem;text-align:center}
+.sv{font-size:26px;font-weight:700;color:var(--ink)}
+.sl{font-size:10px;color:var(--ink3);margin-top:2px;letter-spacing:.02em;text-transform:uppercase}
+
+.rrow{display:flex;align-items:center;gap:10px;padding:.625rem 0;border-bottom:1px solid var(--surface2)}
+.rrow:last-child{border-bottom:none}
+.rcat{font-size:12px;color:var(--ink2);min-width:90px;font-weight:500}
+.rbar-w{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.rbar{height:100%;border-radius:3px;transition:width .5s}
+.bt{background:#7C72C8}.bs{background:var(--sage)}.be{background:var(--accent)}.ba{background:#5C8A5C}.bp{background:var(--rust)}
+.rcnt{font-size:12px;font-weight:700;color:var(--ink);min-width:20px;text-align:right}
+
+.dblock{background:var(--surface);border-radius:10px;padding:.875rem 1rem;margin-bottom:.75rem}
+.dl{font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.375rem}
+.dt{font-size:13px;color:var(--ink);line-height:1.65}
+.dt em{color:var(--sage);font-style:normal;font-weight:600}
+
+.us{background:var(--ink);border-radius:10px;padding:1rem;margin-top:1rem}
+.ul{font-size:10px;color:#D4B896;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.375rem;font-weight:700}
+.ut{font-size:13px;color:#C4B8A8;line-height:1.65;font-style:italic}
+
+.how-step{display:flex;gap:12px;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid var(--surface2)}
+.how-step:last-child{border-bottom:none}
+.how-n{width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--accent-light)}
+.how-t{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.how-d{font-size:12px;color:var(--ink2);line-height:1.6}
+.how-tag{display:inline-block;font-size:10px;background:var(--accent-bg);color:var(--accent);padding:2px 8px;border-radius:20px;margin-top:4px;font-weight:600;letter-spacing:.03em}
+
+.srow{display:flex;gap:10px;align-items:flex-start;margin-bottom:.875rem}
+.snum{width:24px;height:24px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--accent-light)}
+.stitle{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.sdesc{font-size:12px;color:var(--ink2);line-height:1.6}
+
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem}
+.tag{font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid var(--surface2);color:var(--ink3);font-weight:500}
+.tag.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-light)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-mark">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Punho -->
+          <rect x="8" y="13" width="4" height="7" rx="2" fill="#F5F0E8"/>
+          <rect x="12" y="14" width="3.5" height="6" rx="1.75" fill="#F5F0E8"/>
+          <rect x="15.5" y="15" width="3" height="5" rx="1.5" fill="#F5F0E8"/>
+          <rect x="6" y="16" width="3" height="4" rx="1.5" fill="#F5F0E8"/>
+          <rect x="7" y="19" width="11.5" height="4" rx="2" fill="#F5F0E8"/>
+          <!-- Sinal / ondas -->
+          <path d="M3 8 Q4.5 5 7 6" stroke="#D4B896" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+          <path d="M1.5 6 Q4 1.5 8.5 3.5" stroke="#D4B896" stroke-width="1" stroke-linecap="round" fill="none" opacity=".6"/>
+          <circle cx="8" cy="8" r="1.5" fill="#D4B896"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">Brutus</div>
+        <div class="logo-tag">radar especulativo · UX/UI design</div>
+      </div>
+    </div>
+    <div class="header-chip">
+      <div class="chip-item">
+        <div class="chip-val" id="h-total">0</div>
+        <div class="chip-label">sinais</div>
+      </div>
+      <div class="chip-div"></div>
+      <div class="chip-item">
+        <div class="chip-val" id="h-forte">0</div>
+        <div class="chip-label">rupturas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nb on" onclick="go('reg',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>
+      registrar
+    </button>
+    <button class="nb" onclick="go('radar',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="10" width="2" height="4" rx="1"/><rect x="7" y="6" width="2" height="8" rx="1"/><rect x="12" y="3" width="2" height="11" rx="1"/></svg>
+      radar
+    </button>
+    <button class="nb" onclick="go('sinais',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="5" x2="13" y2="5"/><line x1="3" y1="8" x2="13" y2="8"/><line x1="3" y1="11" x2="9" y2="11"/></svg>
+      sinais
+    </button>
+    <button class="nb" onclick="go('como',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><line x1="8" y1="7" x2="8" y2="11"/><circle cx="8" cy="5" r=".5" fill="currentColor" stroke="none"/></svg>
+      como usar
+    </button>
+    <button class="nb" onclick="go('projeto',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="2" width="10" height="12" rx="2"/><line x1="6" y1="6" x2="10" y2="6"/><line x1="6" y1="9" x2="10" y2="9"/></svg>
+      projeto
+    </button>
+  </div>
+
+  <!-- REGISTRAR -->
+  <div class="panel on" id="p-reg">
+    <div class="fg">
+      <label class="fl">o que você observou?</label>
+      <textarea id="f-s" placeholder="Um comportamento, notícia, tecnologia ou tensão que chamou sua atenção no mundo..."></textarea>
+    </div>
+    <div class="g2">
+      <div>
+        <label class="fl">categoria steep</label>
+        <select id="f-c">
+          <option value="">selecione...</option>
+          <option value="Tecnológico">tecnológico</option>
+          <option value="Social">social</option>
+          <option value="Econômico">econômico</option>
+          <option value="Ambiental">ambiental</option>
+          <option value="Político">político</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl">intensidade</label>
+        <select id="f-i">
+          <option value="">selecione...</option>
+          <option value="fraco">fraco — curiosidade</option>
+          <option value="medio">médio — tensão</option>
+          <option value="forte">forte — ruptura</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">implicação especulativa</label>
+      <textarea id="f-im" placeholder="Isso sugere um futuro onde..."></textarea>
+    </div>
+    <button class="btn-add" onclick="add()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>
+      registrar sinal
+    </button>
+    <div id="sq-area" style="display:none">
+      <div class="speq">
+        <div class="speq-l">✦ pergunta especulativa gerada</div>
+        <div class="speq-t" id="sq-t"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RADAR -->
+  <div class="panel" id="p-radar">
+    <div class="stats3">
+      <div class="sc"><div class="sv" id="r-tot">0</div><div class="sl">sinais</div></div>
+      <div class="sc"><div class="sv" id="r-fort">0</div><div class="sl">rupturas</div></div>
+      <div class="sc"><div class="sv" id="r-cat">0</div><div class="sl">categorias</div></div>
+    </div>
+    <div class="sec">distribuição por categoria</div>
+    <div id="radar-bars">
+      <div class="empty"><div class="empty-icon">◎</div><div class="et">radar vazio</div><div class="es">Registre sinais para ver a distribuição.</div></div>
+    </div>
+  </div>
+
+  <!-- SINAIS -->
+  <div class="panel" id="p-sinais">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div class="sec" style="margin:0">seus sinais</div>
+      <select id="filt" onchange="renderSinais()" style="font-size:12px;width:auto;padding:5px 10px">
+        <option value="">todos</option>
+        <option value="fraco">fraco</option>
+        <option value="medio">médio</option>
+        <option value="forte">forte</option>
+      </select>
+    </div>
+    <div id="s-list">
+      <div class="empty"><div class="empty-icon">◎</div><div class="et">nenhum sinal ainda</div><div class="es">Vá em "registrar" e adicione sua primeira observação.</div></div>
+    </div>
+  </div>
+
+  <!-- COMO USAR -->
+  <div class="panel" id="p-como">
+    <div class="sec">como o Brutus funciona</div>
+    <div class="card">
+      <div class="how-step">
+        <div class="how-n">1</div>
+        <div>
+          <div class="how-t">observe algo no mundo</div>
+          <div class="how-d">Pode ser uma notícia estranha, comportamento novo, tecnologia emergente — qualquer coisa que pareça diferente do normal e te faça pensar "isso é estranho".</div>
+          <span class="how-tag">aba: registrar</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">2</div>
+        <div>
+          <div class="how-t">descreva o sinal</div>
+          <div class="how-d">Escreva o que observou com suas próprias palavras. Seja específico — quanto mais concreto, mais útil fica para o projeto depois.</div>
+          <span class="how-tag">campo: "o que você observou?"</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">3</div>
+        <div>
+          <div class="how-t">classifique pela categoria STEEP</div>
+          <div class="how-d"><strong>S</strong>ocial · <strong>T</strong>ecnológico · <strong>E</strong>conômico · <strong>E</strong>co-ambiental · <strong>P</strong>olítico. É um método clássico de análise de futuros — serve para organizar de onde vem cada mudança.</div>
+          <span class="how-tag">campo: "categoria steep"</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">4</div>
+        <div>
+          <div class="how-t">defina a intensidade</div>
+          <div class="how-d"><strong>Fraco</strong> = curiosidade, algo ainda marginal. <strong>Médio</strong> = tensão, já está acontecendo em algum lugar. <strong>Forte</strong> = ruptura, muda tudo se se generalizar.</div>
+          <span class="how-tag">campo: "intensidade"</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">5</div>
+        <div>
+          <div class="how-t">escreva a implicação especulativa</div>
+          <div class="how-d">A parte mais importante. Complete: <em>"Isso sugere um futuro onde..."</em> — aqui você força seu cérebro a projetar uma consequência. Isso é design especulativo na prática.</div>
+          <span class="how-tag">campo: "implicação especulativa"</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">6</div>
+        <div>
+          <div class="how-t">registre e acompanhe no radar</div>
+          <div class="how-d">Tudo fica salvo automaticamente. O <strong>radar</strong> mostra onde seus sinais se concentram — e onde você tem pontos cegos. A pergunta "E se..." gerada pode virar ponto de partida de um projeto.</div>
+          <span class="how-tag">aba: radar · sinais</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJETO -->
+  <div class="panel" id="p-projeto">
+    <div class="dblock">
+      <div class="dl">cenário escolhido</div>
+      <div class="dt"><em>Iara — A Rede que Pulsa.</em> No futuro Iara (2040–2050), o designer orquestra sinais coletivos em vez de criar sozinho. O briefing vem da rede, não de um cliente.</div>
+    </div>
+    <div class="dblock">
+      <div class="dl">o que é?</div>
+      <div class="dt">Brutus é um <em>radar de sinais de futuro</em> para designers especulativos de UX/UI. Transforma observações cotidianas em matéria-prima para projetos de futuros possíveis.</div>
+    </div>
+    <div class="dblock">
+      <div class="dl">para que serve?</div>
+      <div class="dt">Para construir <em>repertório especulativo sistemático</em> — registrando sinais do presente e convertendo-os em oportunidades de projeto. Evita o achismo e ancora a especulação em observações reais do mundo.</div>
+    </div>
+    <div class="dblock">
+      <div class="dl">como funciona?</div>
+      <div class="dt">Registro de sinal → classificação STEEP + intensidade → implicação especulativa → radar de distribuição + pergunta "E se..." gerada automaticamente para iniciar projetos.</div>
+    </div>
+    <div class="dblock">
+      <div class="dl">mvp — decisão de escopo</div>
+      <div class="dt">Funcionalidade central: registro com implicação obrigatória + radar visual. O traço especulativo que sobrevive no MVP: <em>a implicação não é opcional</em> — força o designer a ir além do dado bruto.</div>
+    </div>
+    <div class="dblock">
+      <div class="dl">registro do processo</div>
+      <div class="dt">
+        1. Cenário Iara escolhido pela tensão com autoria em UX.<br>
+        2. Ferramenta imaginada como radar de escuta ativa.<br>
+        3. Crítica incorporada: diferencial é a implicação especulativa obrigatória.<br>
+        4. Paleta orgânica terrosa — bege, areia, marrom, sage.<br>
+        5. Ícone: punho + ondas de sinal — força + escuta.<br>
+        6. MVP em HTML single-file, salvo em localStorage.
+      </div>
+    </div>
+    <div class="us">
+      <div class="ul">user story do MVP</div>
+      <div class="ut">"Como designer de UX/UI praticante de futuros, quero registrar sinais do presente com implicação especulativa, para construir repertório de oportunidades de projeto ao longo do tempo."</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let sigs=JSON.parse(localStorage.getItem('brutus_v1')||'[]');
+const CP={Tecnológico:'pt',Social:'ps',Econômico:'pe',Ambiental:'pa',Político:'pp'};
+const IP={fraco:'pf',medio:'pm',forte:'ps2'};
+const IL={fraco:'fraco',medio:'médio',forte:'forte'};
+const DOT={fraco:'df',medio:'dm',forte:'ds'};
+const BAR={Tecnológico:'bt',Social:'bs',Econômico:'be',Ambiental:'ba',Político:'bp'};
+const EIF={
+  Tecnológico:['e se a interface de cada app fosse única por usuário e nenhum designer conseguisse prever como ela aparece?','e se o wireframe fosse substituído pelo prompt — e a intenção virasse o novo protótipo?','e se o UX designer do futuro nunca visse a tela que projetou, porque ela se regenera em tempo real?'],
+  Social:['e se o design precisasse ser aprovado pela comunidade antes de ser lançado?','e se não existisse mais "usuário médio" — cada interface feita para uma pessoa específica?','e se a memória coletiva de uma comunidade virasse o briefing principal de todo projeto?'],
+  Econômico:['e se designers fossem pagos por assinaturas de repertório criativo, como um streaming de sensibilidade?','e se o valor de um projeto fosse medido pelo impacto na rede — não pela autoria individual?'],
+  Ambiental:['e se cada elemento visual tivesse uma pegada de carbono e o designer precisasse justificar cada cor?','e se interfaces se adaptassem ao clima local do usuário em tempo real?'],
+  Político:['e se o briefing de todo produto digital viesse de deliberação pública, não de cliente privado?','e se o designer tivesse responsabilidade legal pelas consequências éticas do que projeta?']
+};
+
+function go(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='radar')renderRadar();
+  if(id==='sinais')renderSinais();
+}
+
+function add(){
+  const s=document.getElementById('f-s').value.trim();
+  const c=document.getElementById('f-c').value;
+  const i=document.getElementById('f-i').value;
+  const im=document.getElementById('f-im').value.trim();
+  if(!s||!c||!i||!im){alert('Preencha todos os campos antes de registrar.');return;}
+  sigs.unshift({id:Date.now(),signal:s,cat:c,intensity:i,implication:im,date:new Date().toLocaleDateString('pt-BR')});
+  save();
+  document.getElementById('f-s').value='';
+  document.getElementById('f-c').value='';
+  document.getElementById('f-i').value='';
+  document.getElementById('f-im').value='';
+  const pool=EIF[c]||['e se esse sinal se tornasse norma nos próximos 10 anos?'];
+  document.getElementById('sq-t').textContent=pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById('sq-area').style.display='block';
+  upd();
+}
+
+function del(id){
+  sigs=sigs.filter(s=>s.id!==id);
+  save();renderSinais();upd();
+}
+
+function save(){localStorage.setItem('brutus_v1',JSON.stringify(sigs));}
+
+function upd(){
+  document.getElementById('h-total').textContent=sigs.length;
+  document.getElementById('h-forte').textContent=sigs.filter(s=>s.intensity==='forte').length;
+}
+
+function renderSinais(){
+  const f=document.getElementById('filt').value;
+  const list=f?sigs.filter(s=>s.intensity===f):sigs;
+  const el=document.getElementById('s-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="et">nenhum sinal encontrado</div><div class="es">Ajuste o filtro ou registre novos sinais.</div></div>';return;}
+  el.innerHTML=list.map(s=>`
+    <div class="scard">
+      <div class="stop"><span class="sdot ${DOT[s.intensity]}"></span><span class="stxt">${s.signal}</span></div>
+      <div class="smeta"><span class="pill ${CP[s.cat]}">${s.cat.toLowerCase()}</span><span class="pill ${IP[s.intensity]}">${IL[s.intensity]}</span></div>
+      <div class="simpl">${s.implication}</div>
+      <div class="sfooter"><span class="sdate">${s.date}</span><button class="btn-xs" onclick="del(${s.id})">✕ excluir</button></div>
+    </div>
+  `).join('');
+}
+
+function renderRadar(){
+  document.getElementById('r-tot').textContent=sigs.length;
+  document.getElementById('r-fort').textContent=sigs.filter(s=>s.intensity==='forte').length;
+  const cats=['Tecnológico','Social','Econômico','Ambiental','Político'];
+  const counts={};cats.forEach(c=>counts[c]=sigs.filter(s=>s.cat===c).length);
+  document.getElementById('r-cat').textContent=cats.filter(c=>counts[c]>0).length;
+  const el=document.getElementById('radar-bars');
+  if(!sigs.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="et">radar vazio</div><div class="es">Registre sinais para ver a distribuição.</div></div>';return;}
+  const max=Math.max(...cats.map(c=>counts[c]),1);
+  el.innerHTML=cats.filter(c=>counts[c]>0).map(c=>`
+    <div class="rrow">
+      <span class="rcat">${c.toLowerCase()}</span>
+      <div class="rbar-w"><div class="rbar ${BAR[c]}" style="width:${Math.round(counts[c]/max*100)}%"></div></div>
+      <span class="rcnt">${counts[c]}</span>
+    </div>
+  `).join('');
+}
+
+upd();
+</script>
+</body>
+</html>
